@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Những con thú ồn ào · 吵吵小兽 (Boo Plushies)</title>
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter chuẩn hiện đại -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFBF7',
+                        linen: '#F7EFE6',
+                        coral: {
+                            50: '#FFF4F2',
+                            100: '#FFE4DF',
+                            200: '#FFC8BE',
+                            500: '#E06D53',
+                            600: '#C9543B',
+                            700: '#A63E28',
+                        },
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E1ECE5',
+                            600: '#557A63',
+                            700: '#41614D',
+                        },
+                        cocoa: {
+                            700: '#5C4033',
+                            800: '#432D23',
+                            900: '#2E1E17',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream text-cocoa-900 font-sans antialiased min-h-screen flex flex-col selection:bg-coral-100 selection:text-coral-700">
+
+    <!-- ========================================================= -->
+    <!-- THANH ĐIỀU HƯỚNG CHÍNH (STICKY HEADER)                    -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-linen shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
+                
+                <!-- Logo tròn & Tên thương hiệu -->
+                <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group cursor-pointer shrink-0">
+                    <div id="header-logo-box" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-coral-50 border-2 border-coral-100 flex items-center justify-center overflow-hidden shadow-sm group-hover:scale-105 transition">
+                        <img src="images/logo.webp" alt="Boo Plushies Logo" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'logo')">
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-extrabold text-cocoa-900 text-sm sm:text-base tracking-tight" data-i18n="brand_name">Những con thú ồn ào</div>
+                        <div class="text-[11px] sm:text-xs text-coral-600 font-semibold">Boo Plushies · 吵吵小兽</div>
+                    </div>
+                </button>
+
+                <!-- Menu 6 trang (Desktop) -->
+                <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
+                    <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_home">Trang chủ</button>
+                    <button data-tab="news" onclick="switchTab('news')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_news">Tin tức</button>
+                    <button data-tab="schedule" onclick="switchTab('schedule')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_schedule">Lịch trình</button>
+                    <button data-tab="gallery" onclick="switchTab('gallery')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_gallery">Hình ảnh</button>
+                    <button data-tab="register" onclick="switchTab('register')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_register">Đăng ký</button>
+                    <button data-tab="faq" onclick="switchTab('faq')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer" data-i18n="nav_faq">Hỏi đáp</button>
+                </nav>
+
+                <!-- Cụm công cụ bên phải: Nút Google Sheets + Chuyển ngôn ngữ VN/ZH + Menu Mobile -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Nút mở Google Sheets -->
+                    <button onclick="openSheetsModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-bold transition cursor-pointer">
+                        <span>📊</span>
+                        <span data-i18n="btn_sheets_short">Bảng Google Sheets</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-sage-600 text-white text-[10px]" id="header-sheet-count">2</span>
+                    </button>
+
+                    <!-- Nút chuyển ngôn ngữ VN Việt | 中文 -->
+                    <div class="inline-flex items-center bg-linen p-1 rounded-xl border border-amber-200/60 text-xs font-bold">
+                        <button id="lang-btn-vi" onclick="setLanguage('vi')" class="px-2.5 py-1 rounded-lg transition cursor-pointer">VN Việt</button>
+                        <button id="lang-btn-zh" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-lg transition cursor-pointer">中文</button>
+                    </div>
+
+                    <!-- Nút mở Menu Mobile -->
+                    <button onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-xl bg-coral-50 text-coral-600 hover:bg-coral-100 transition cursor-pointer" aria-label="Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu thả xuống trên Mobile / Tablet -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-linen px-4 py-3 space-y-1 shadow-lg">
+            <button data-tab="home" onclick="switchTab('home'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_home">Trang chủ</button>
+            <button data-tab="news" onclick="switchTab('news'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_news">Tin tức</button>
+            <button data-tab="schedule" onclick="switchTab('schedule'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_schedule">Lịch trình</button>
+            <button data-tab="gallery" onclick="switchTab('gallery'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_gallery">Hình ảnh</button>
+            <button data-tab="register" onclick="switchTab('register'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_register">Đăng ký</button>
+            <button data-tab="faq" onclick="switchTab('faq'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold" data-i18n="nav_faq">Hỏi đáp</button>
+            <div class="pt-2 border-t border-linen">
+                <button onclick="openSheetsModal(); toggleMobileMenu()" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-sage-50 text-sage-700 text-sm font-bold">
+                    <span>📊 <span data-i18n="btn_sheets_short">Bảng Google Sheets</span></span>
+                    <span class="px-2 py-0.5 rounded-md bg-sage-600 text-white text-xs" id="mobile-sheet-count">2</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- NỘI DUNG CHÍNH CỦA 6 TRANG                                -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
+
+        <!-- ===================================================== -->
+        <!-- TRANG 1: TRANG CHỦ / 首页                             -->
+        <!-- ===================================================== -->
+        <section id="tab-home" class="tab-section space-y-10">
+            <!-- Hero Banner ấm áp phong cách thủ công -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-coral-600 via-coral-500 to-amber-500 text-white shadow-xl p-6 sm:p-10 lg:p-12">
+                <!-- Họa tiết trang trí mềm mại -->
+                <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
+
+                <div class="grid lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <!-- Cột thông tin chính -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <!-- Wordmark Logo nhỏ gọn -->
+                        <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-white/95 shadow-sm">
+                            <img src="images/wordmark.webp" alt="Wordmark Boo Plushies" class="h-7 sm:h-8 w-auto object-contain" onerror="handleImgFallback(this, 'wordmark')">
+                        </div>
+
+                        <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight" data-i18n="hero_title">
+                            Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào” – An toàn trong tầm tay
+                        </h1>
+
+                        <p class="text-sm sm:text-base text-coral-50 leading-relaxed max-w-2xl" data-i18n="hero_subtitle">
+                            Khám phá bộ sưu tập móc khóa thú len móc tay thủ công tích hợp còi báo động an toàn 100dB — người bạn đồng hành dịu dàng nhưng mạnh mẽ cho sinh viên, phụ nữ và trẻ nhỏ.
+                        </p>
+
+                        <!-- Thông tin Thời gian & Địa điểm -->
+                        <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/25">
+                                <div class="text-[11px] uppercase tracking-wider text-amber-100 font-bold" data-i18n="hero_time_label">Thời gian tổ chức</div>
+                                <div class="font-bold text-sm sm:text-base mt-0.5" data-i18n="hero_time_val">20/12/2026 · 08:30 – 16:30</div>
+                            </div>
+                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/25">
+                                <div class="text-[11px] uppercase tracking-wider text-amber-100 font-bold" data-i18n="hero_loc_label">Địa điểm</div>
+                                <div class="font-bold text-sm sm:text-base mt-0.5" data-i18n="hero_loc_val">280 An Dương Vương, Quận 5, TP.HCM</div>
+                            </div>
+                        </div>
+
+                        <!-- Nút CTA chính & Link cửa hàng -->
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="switchTab('register')" class="px-7 py-3.5 rounded-2xl bg-white text-coral-600 font-extrabold text-sm sm:text-base shadow-lg hover:bg-amber-50 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer" data-i18n="hero_cta_register">
+                                Đăng ký ngay · 立即报名 →
+                            </button>
+                            <a href="https://sites.google.com/view/booplushies/%E9%A6%96%E9%A1%B5-trang-ch%E1%BB%A7" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-2xl bg-cocoa-900/30 hover:bg-cocoa-900/45 border border-white/30 text-white font-semibold text-sm transition" data-i18n="hero_cta_shop">
+                                Ghé cửa hàng Boo Plushies ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Cột ảnh nhóm sản phẩm -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/95 text-cocoa-900 rounded-3xl p-4 sm:p-5 shadow-2xl border-4 border-white/40 space-y-4">
+                            <div class="relative aspect-[16/10] rounded-2xl overflow-hidden bg-linen border border-amber-100">
+                                <img src="images/booth-banner.webp" alt="Bộ sưu tập Boo Plushies" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'hero')">
+                                <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-coral-600 text-white text-xs font-bold shadow" data-i18n="hero_free_badge">Miễn phí vé vào cửa</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 px-1">
+                                <div>
+                                    <div class="text-xs font-semibold text-cocoa-700" data-i18n="hero_deadline_label">Hạn chót đăng ký</div>
+                                    <div class="text-lg font-extrabold text-coral-600">18/12/2026</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs font-semibold text-sage-700" data-i18n="hero_alarm_tag">🔊 Tích hợp còi 100dB</div>
+                                    <div class="text-xs text-cocoa-700" data-i18n="hero_handmade_tag">🧶 100% móc tay thủ công</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Điểm nổi bật của sự kiện -->
+            <div class="space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="hl_eyebrow">Hoạt động nổi bật</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-cocoa-900 mt-1" data-i18n="hl_title">Trải nghiệm gì tại Ngày hội “Những con thú ồn ào”?</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl p-6 border border-linen shadow-sm hover:shadow-md transition space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-coral-50 text-coral-600 flex items-center justify-center text-2xl">🔊</div>
+                        <h3 class="font-bold text-lg text-cocoa-900" data-i18n="hl_1_title">Thực nghiệm còi báo động 100dB</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed" data-i18n="hl_1_desc">Trực tiếp kéo chốt và đo âm lượng còi báo động ẩn gọn bên trong thú len, trải nghiệm khả năng thu hút sự chú ý trong tình huống khẩn cấp.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-linen shadow-sm hover:shadow-md transition space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl">🧶</div>
+                        <h3 class="font-bold text-lg text-cocoa-900" data-i18n="hl_2_title">Mini-Workshop DIY móc khóa</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed" data-i18n="hl_2_desc">Tự tay trang trí nơ, chuông nhỏ và bảng tên cá nhân hóa cho 6 mẫu thú len thủ công: Gấu, Thỏ, Mèo, Chim cánh cụt, Cún và Heo.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-linen shadow-sm hover:shadow-md transition space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-700 flex items-center justify-center text-2xl">🛡️</div>
+                        <h3 class="font-bold text-lg text-cocoa-900" data-i18n="hl_3_title">Lớp kỹ năng an toàn học đường</h3>
+                        <p class="text-sm text-cocoa-700 leading-relaxed" data-i18n="hl_3_desc">Chia sẻ nhanh các nguyên tắc tự bảo vệ khi đi học, đi làm về muộn và cách hướng dẫn trẻ em sử dụng móc khóa báo động đúng cách.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TRANG 2: TIN TỨC / 新闻动态 (SẠCH, CHUẨN BÁO CHÍ)     -->
+        <!-- ===================================================== -->
+        <section id="tab-news" class="tab-section hidden">
+            <article class="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 border border-linen shadow-sm max-w-4xl mx-auto space-y-6">
+                <!-- Đầu bài báo -->
+                <div class="space-y-3 border-b border-linen pb-6">
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-coral-600">
+                        <span class="px-3 py-1 rounded-full bg-coral-50 border border-coral-100" data-i18n="news_category">Tin sự kiện</span>
+                        <span class="text-cocoa-700" data-i18n="news_date">TP. Hồ Chí Minh, ngày 10 tháng 12 năm 2026</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-cocoa-900 leading-snug" data-i18n="news_title">
+                        Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào” sắp diễn ra tại TP. Hồ Chí Minh
+                    </h2>
+                </div>
+
+                <!-- Ảnh minh họa bài báo -->
+                <figure class="space-y-2">
+                    <div class="aspect-[16/9] rounded-2xl overflow-hidden bg-linen border border-amber-100">
+                        <img src="images/booth-banner.webp" alt="Sản phẩm móc khóa thú len Boo Plushies" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'hero')">
+                    </div>
+                    <figcaption class="text-xs text-cocoa-700 text-center italic" data-i18n="news_caption">
+                        Các mẫu móc khóa thú len móc tay thủ công tích hợp còi báo động 100dB của thương hiệu “Những con thú ồn ào” (Boo Plushies).
+                    </figcaption>
+                </figure>
+
+                <!-- Nội dung bài báo (Thay đổi theo ngôn ngữ VN / ZH) -->
+                <div id="news-body" class="space-y-4 text-cocoa-800 text-[15px] sm:text-base leading-relaxed">
+                    <!-- Render tự động theo ngôn ngữ đang chọn -->
+                </div>
+
+                <!-- Chân bài báo: Kêu gọi đăng ký & Link cửa hàng -->
+                <div class="pt-6 border-t border-linen flex flex-wrap items-center justify-between gap-4">
+                    <a href="https://sites.google.com/view/booplushies/%E9%A6%96%E9%A1%B5-trang-ch%E1%BB%A7" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-sage-700 hover:text-sage-600 underline" data-i18n="news_shop_link">
+                        Tham khảo bộ sưu tập tại cửa hàng Boo Plushies ↗
+                    </a>
+                    <button onclick="switchTab('register')" class="px-6 py-2.5 rounded-xl bg-coral-600 hover:bg-coral-700 text-white text-sm font-bold shadow-sm transition cursor-pointer" data-i18n="news_cta">
+                        Đăng ký tham dự ngay →
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TRANG 3: LỊCH TRÌNH / 活动日程                        -->
+        <!-- ===================================================== -->
+        <section id="tab-schedule" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-linen shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="sch_eyebrow">Lịch trình chi tiết</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-cocoa-900 mt-1" data-i18n="sch_title">Thời gian biểu Ngày hội · 20/12/2026</h2>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sage-50 text-sage-700 text-xs font-bold border border-sage-100">
+                        <span>📍</span>
+                        <span data-i18n="hero_loc_val">280 An Dương Vương, Quận 5, TP.HCM</span>
+                    </div>
+                </div>
+
+                <!-- 2 Ca Sáng & Chiều -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Ca sáng -->
+                    <div class="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-lg text-cocoa-900" data-i18n="sch_morning_title">☀️ Ca sáng</h3>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-200/80 text-cocoa-900">08:30 – 11:00</span>
+                        </div>
+                        <div class="space-y-3" id="schedule-morning-list"></div>
+                    </div>
+
+                    <!-- Ca chiều -->
+                    <div class="rounded-2xl border border-sage-200 bg-sage-50/50 p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-lg text-cocoa-900" data-i18n="sch_afternoon_title">🌤️ Ca chiều</h3>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-sage-100 text-sage-700">13:30 – 16:30</span>
+                        </div>
+                        <div class="space-y-3" id="schedule-afternoon-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TRANG 4: HÌNH ẢNH / 精彩回顾                          -->
+        <!-- ===================================================== -->
+        <section id="tab-gallery" class="tab-section hidden space-y-8">
+            <!-- Image Carousel 6 mẫu thú len -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-linen shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="gal_eyebrow">Bộ sưu tập sản phẩm</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-cocoa-900 mt-1" data-i18n="gal_title">6 mẫu “Những con thú ồn ào” (BP-01 → BP-06)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevSlide()" class="w-10 h-10 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-600 font-bold flex items-center justify-center transition cursor-pointer" aria-label="Previous">←</button>
+                        <button onclick="nextSlide()" class="w-10 h-10 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-600 font-bold flex items-center justify-center transition cursor-pointer" aria-label="Next">→</button>
+                    </div>
+                </div>
+
+                <!-- Khung hiển thị chính -->
+                <div class="rounded-2xl bg-gradient-to-br from-cream to-linen p-5 sm:p-8 flex flex-col md:flex-row items-center gap-6 sm:gap-10 border border-amber-100">
+                    <div id="carousel-media" class="w-56 h-56 sm:w-64 sm:h-64 bg-white rounded-3xl shadow-md border-4 border-white overflow-hidden shrink-0 flex items-center justify-center">
+                        <!-- Render ảnh sản phẩm hoặc fallback SVG -->
+                    </div>
+                    <div class="space-y-3 text-center md:text-left flex-1">
+                        <span id="carousel-code" class="inline-block px-3 py-1 rounded-full bg-coral-600 text-white text-xs font-bold">BP-01</span>
+                        <h3 id="carousel-title" class="text-2xl sm:text-3xl font-extrabold text-cocoa-900"></h3>
+                        <p id="carousel-desc" class="text-cocoa-700 text-sm sm:text-base leading-relaxed"></p>
+                        <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-semibold text-cocoa-800 border border-linen shadow-xs" data-i18n="gal_tag_alarm">🔊 Còi báo động 100dB</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-semibold text-cocoa-800 border border-linen shadow-xs" data-i18n="gal_tag_yarn">🧶 Len cotton móc tay</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh thumbnail chọn nhanh 6 mẫu -->
+                <div id="carousel-thumbs" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+            </div>
+
+            <!-- Thẻ Video giới thiệu sản phẩm (Khung dọc 9:16) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-linen shadow-sm space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="vid_eyebrow">Video giới thiệu</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-cocoa-900 mt-1" data-i18n="vid_title">Hậu trường móc len & Hướng dẫn sử dụng còi an toàn 100dB</h3>
+                </div>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 sm:gap-10 bg-gradient-to-br from-cream to-linen rounded-2xl p-5 sm:p-8 border border-amber-100">
+                    <!-- Khung video dọc 9:16 -->
+                    <div class="w-full max-w-[290px] sm:max-w-[310px] aspect-[9/16] rounded-2xl overflow-hidden bg-cocoa-900 shadow-xl border-4 border-white shrink-0">
+                        <video controls playsinline preload="metadata" poster="images/booth-banner.webp" class="w-full h-full object-cover">
+                            <source src="video_1.mp4" type="video/mp4">
+                            Trình duyệt của bạn không hỗ trợ phát video HTML5.
+                        </video>
+                    </div>
+                    <!-- Mô tả video song ngữ -->
+                    <div class="space-y-3 text-center md:text-left max-w-md">
+                        <span class="inline-block px-3 py-1 rounded-full bg-coral-100 text-coral-700 text-xs font-bold">🎬 VIDEO · 00:50</span>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-cocoa-900" data-i18n="vid_overlay_title">Xem video trải nghiệm còi báo động an toàn cá nhân</h4>
+                        <p class="text-sm text-cocoa-700 leading-relaxed" data-i18n="vid_overlay_desc">Nhấn để mở video minh họa cách rút chốt kích hoạt âm thanh 100dB và quy trình móc len thủ công.</p>
+                        <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-semibold text-cocoa-800 border border-linen shadow-xs" data-i18n="gal_tag_alarm">🔊 Còi báo động 100dB</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-semibold text-cocoa-800 border border-linen shadow-xs" data-i18n="gal_tag_yarn">🧶 Len cotton móc tay</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TRANG 5: ĐĂNG KÝ / 在线报名 (FORM 8 CÂU + SHEETS)     -->
+        <!-- ===================================================== -->
+        <section id="tab-register" class="tab-section hidden">
+            <div class="max-w-2xl mx-auto space-y-5">
+                
+                <!-- Thanh liên kết Google Sheets ngay phía trên Form -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-sage-50 border border-sage-200 rounded-2xl px-4 py-3 text-sm">
+                    <div class="text-sage-700 font-semibold flex items-center gap-2">
+                        <span>📊</span>
+                        <span data-i18n="form_sheet_bar_text">Dữ liệu đăng ký được tự động đồng bộ vào Google Sheets.</span>
+                    </div>
+                    <button onclick="openSheetsModal()" class="px-4 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition cursor-pointer">
+                        <span data-i18n="btn_open_sheets">Mở bảng Google Sheets</span> (<span id="form-sheet-count">2</span>)
+                    </button>
+                </div>
+
+                <!-- Card Tiêu đề Form -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-linen">
+                    <div class="h-3 bg-gradient-to-r from-coral-600 via-coral-500 to-amber-400"></div>
+                    <div class="p-6 sm:p-8 space-y-3">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-cocoa-900 leading-snug" data-i18n="form_title">
+                            Đơn đăng ký tham gia Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào”
+                        </h2>
+                        <div class="text-sm text-cocoa-700 space-y-1.5 pt-2 border-t border-linen">
+                            <p data-i18n="form_desc">Chào mừng bạn đến với sự kiện trải nghiệm móc khóa thú len tích hợp còi báo động an toàn 100dB.</p>
+                            <p>• <strong data-i18n="hero_time_label">Thời gian tổ chức</strong>: <span data-i18n="hero_time_val">20/12/2026 · 08:30 – 16:30</span></p>
+                            <p>• <strong data-i18n="hero_loc_label">Địa điểm</strong>: <span data-i18n="hero_loc_val">280 An Dương Vương, Quận 5, TP.HCM</span></p>
+                            <p>• <strong data-i18n="hero_deadline_label">Hạn chót đăng ký</strong>: 18/12/2026</p>
+                        </div>
+                        <div class="text-xs text-coral-600 font-bold pt-1" data-i18n="form_required_note">* Biểu thị câu hỏi bắt buộc</div>
+                    </div>
+                </div>
+
+                <!-- Biểu mẫu 8 câu hỏi -->
+                <form id="event-register-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    
+                    <!-- Câu 1: Họ và tên -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-2">
+                        <label for="f-name" class="block font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q1_label">1. Họ và tên</span> <span class="text-coral-600">*</span>
+                        </label>
+                        <input id="f-name" type="text" required data-i18n-placeholder="q1_ph" placeholder="VD: Nguyễn Minh Anh"
+                            class="w-full px-4 py-3 rounded-xl border border-amber-200/80 focus:border-coral-500 focus:ring-2 focus:ring-coral-100 outline-none text-sm transition bg-cream/40">
+                    </div>
+
+                    <!-- Câu 2: Email -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-2">
+                        <label for="f-email" class="block font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q2_label">2. Email nhận vé & thông báo</span> <span class="text-coral-600">*</span>
+                        </label>
+                        <input id="f-email" type="email" required placeholder="name@example.com"
+                            class="w-full px-4 py-3 rounded-xl border border-amber-200/80 focus:border-coral-500 focus:ring-2 focus:ring-coral-100 outline-none text-sm transition bg-cream/40">
+                    </div>
+
+                    <!-- Câu 3: Đối tượng -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-3">
+                        <div class="font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q3_label">3. Bạn là...</span> <span class="text-coral-600">*</span>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-2.5 text-sm text-cocoa-800">
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="radio" name="role" value="Sinh viên / 在校大学生" required class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q3_opt1">Sinh viên</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="radio" name="role" value="Phụ huynh / 家长" class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q3_opt2">Phụ huynh</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="radio" name="role" value="Người đi làm / 上班族" class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q3_opt3">Người đi làm</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="radio" name="role" value="Khách mời / 特邀嘉宾" class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q3_opt4">Khách mời</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Câu 4: Hoạt động muốn tham gia -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-3">
+                        <div class="font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q4_label">4. Hoạt động bạn muốn trải nghiệm</span> <span class="text-coral-600">*</span>
+                        </div>
+                        <p id="activities-error" class="hidden text-xs text-coral-600 font-bold" data-i18n="q4_err">Vui lòng chọn ít nhất 1 hoạt động!</p>
+                        <div class="space-y-2 text-sm text-cocoa-800">
+                            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="checkbox" name="activities" value="Trải nghiệm còi 100dB / 100分贝警报实测" class="w-4 h-4 mt-0.5 accent-coral-600 rounded">
+                                <span data-i18n="q4_opt1">Trải nghiệm thực tế còi báo động 100dB</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="checkbox" name="activities" value="Check-in 6 mẫu thú len / 6款小兽展区打卡" class="w-4 h-4 mt-0.5 accent-coral-600 rounded">
+                                <span data-i18n="q4_opt2">Tham quan & chụp ảnh cùng 6 mẫu thú len</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="checkbox" name="activities" value="Workshop DIY móc khóa / 挂件DIY手作" class="w-4 h-4 mt-0.5 accent-coral-600 rounded">
+                                <span data-i18n="q4_opt3">Mini-workshop trang trí móc khóa DIY</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-coral-50/50 cursor-pointer transition">
+                                <input type="checkbox" name="activities" value="Lớp kỹ năng tự vệ / 校园安全小课堂" class="w-4 h-4 mt-0.5 accent-coral-600 rounded">
+                                <span data-i18n="q4_opt4">Lớp kỹ năng tự vệ & an toàn học đường</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Câu 5: Khung giờ tham dự -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-3">
+                        <div class="font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q5_label">5. Khung giờ bạn dự kiến tham dự</span> <span class="text-coral-600">*</span>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm text-cocoa-800">
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:border-coral-200 cursor-pointer transition">
+                                <input type="radio" name="session" value="Ca sáng (08:30 – 11:00) / 上午场" required class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q5_opt1">Ca sáng (08:30 – 11:00)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-linen hover:border-coral-200 cursor-pointer transition">
+                                <input type="radio" name="session" value="Ca chiều (13:30 – 16:30) / 下午场" class="w-4 h-4 accent-coral-600">
+                                <span data-i18n="q5_opt2">Ca chiều (13:30 – 16:30)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Câu 6: Mẫu thú len ấn tượng nhất -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-2">
+                        <label for="f-plushie" class="block font-bold text-cocoa-900 text-sm sm:text-base" data-i18n="q6_label">
+                            6. Mẫu thú len nào khiến bạn ấn tượng nhất? (Không bắt buộc)
+                        </label>
+                        <select id="f-plushie" class="w-full px-4 py-3 rounded-xl border border-amber-200/80 focus:border-coral-500 outline-none text-sm bg-white">
+                            <option value="Chưa chọn / 未选择" data-i18n="q6_opt0">-- Chọn mẫu bạn yêu thích --</option>
+                            <option value="BP-01 Gấu / 小熊">🐻 BP-01 · Gấu Len / 小熊</option>
+                            <option value="BP-02 Thỏ / 小兔">🐰 BP-02 · Thỏ Kem / 小兔</option>
+                            <option value="BP-03 Mèo / 小猫">🐱 BP-03 · Mèo Tam Thể / 小猫</option>
+                            <option value="BP-04 Chim cánh cụt / 企鹅">🐧 BP-04 · Chim Cánh Cụt / 企鹅</option>
+                            <option value="BP-05 Cún / 小狗">🐶 BP-05 · Cún Bông / 小狗</option>
+                            <option value="BP-06 Heo / 小猪">🐷 BP-06 · Heo Hồng / 小猪</option>
+                        </select>
+                    </div>
+
+                    <!-- Câu 7: Câu hỏi gửi BTC -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-linen space-y-2">
+                        <label for="f-note" class="block font-bold text-cocoa-900 text-sm sm:text-base" data-i18n="q7_label">
+                            7. Câu hỏi hoặc góp ý gửi Ban Tổ chức
+                        </label>
+                        <textarea id="f-note" rows="3" data-i18n-placeholder="q7_ph" placeholder="Nhập câu hỏi hoặc lời nhắn của bạn..."
+                            class="w-full px-4 py-3 rounded-xl border border-amber-200/80 focus:border-coral-500 focus:ring-2 focus:ring-coral-100 outline-none text-sm transition bg-cream/40"></textarea>
+                    </div>
+
+                    <!-- Câu 8: Xác nhận đồng ý xử lý dữ liệu cá nhân -->
+                    <div class="bg-coral-50/70 rounded-2xl p-5 sm:p-6 shadow-sm border-2 border-coral-200 space-y-3">
+                        <div class="font-bold text-cocoa-900 text-sm sm:text-base">
+                            <span data-i18n="q8_label">8. Xác nhận đồng ý xử lý dữ liệu cá nhân</span> <span class="text-coral-600">*</span>
+                        </div>
+                        <label class="flex items-start gap-3 cursor-pointer text-sm text-cocoa-800 leading-relaxed">
+                            <input id="f-consent" type="checkbox" required class="w-5 h-5 mt-0.5 accent-coral-600 rounded shrink-0">
+                            <span data-i18n="q8_text">
+                                Tôi đồng ý cho Ban Tổ chức sử dụng thông tin trên để quản lý danh sách tham dự sự kiện này. Dữ liệu cá nhân được bảo mật và sẽ được xóa sau khi sự kiện kết thúc.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Nút Gửi & Xóa -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-coral-600 hover:bg-coral-700 text-white font-extrabold text-base shadow-md hover:shadow-lg transition cursor-pointer" data-i18n="btn_submit">
+                            Gửi đăng ký · 提交报名
+                        </button>
+                        <button type="reset" class="text-sm font-semibold text-cocoa-700 hover:text-coral-600 px-3 py-2 cursor-pointer" data-i18n="btn_reset">
+                            Xóa câu trả lời
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Banner xác nhận sau khi gửi thành công -->
+                <div id="form-success-card" class="hidden bg-white rounded-3xl p-8 shadow-md border-2 border-sage-200 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center text-3xl mx-auto font-bold">✓</div>
+                    <h3 class="text-2xl font-extrabold text-cocoa-900" data-i18n="success_title">Đăng ký thành công! · 报名成功！</h3>
+                    <p class="text-cocoa-700 text-sm sm:text-base max-w-md mx-auto leading-relaxed" data-i18n="success_desc">
+                        Cảm ơn bạn đã đăng ký tham gia Ngày hội “Những con thú ồn ào”. Thông tin của bạn đã được ghi nhận vào bảng Google Sheets.
+                    </p>
+                    <div class="pt-3 flex flex-wrap justify-center gap-3">
+                        <button onclick="openSheetsModal()" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-bold transition cursor-pointer" data-i18n="success_btn_sheets">
+                            📊 Xem dòng vừa ghi trong Sheets
+                        </button>
+                        <a href="https://sites.google.com/view/booplushies/%E9%A6%96%E9%A1%B5-trang-ch%E1%BB%A7" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 text-sm font-bold transition" data-i18n="success_btn_shop">
+                            Ghé cửa hàng Boo Plushies ↗
+                        </a>
+                        <button onclick="resetFormView()" class="px-5 py-2.5 rounded-xl border border-linen hover:bg-cream text-cocoa-800 text-sm font-semibold transition cursor-pointer" data-i18n="success_btn_again">
+                            Đăng ký thêm lượt khác
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TRANG 6: HỎI ĐÁP / 常见问题 (5 FAQ + GOOGLE MAPS)     -->
+        <!-- ===================================================== -->
+        <section id="tab-faq" class="tab-section hidden space-y-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-linen shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="faq_eyebrow">Giải đáp thắc mắc</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-cocoa-900 mt-1 mb-6" data-i18n="faq_title">Câu hỏi thường gặp</h2>
+                <div class="space-y-3" id="faq-container"></div>
+            </div>
+
+            <!-- Bản đồ địa điểm tổ chức -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-linen shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-coral-600" data-i18n="map_eyebrow">Bản đồ chỉ đường</span>
+                        <h3 class="text-xl font-extrabold text-cocoa-900 mt-1" data-i18n="hero_loc_val">280 An Dương Vương, Quận 5, TP.HCM</h3>
+                    </div>
+                    <a href="https://maps.google.com/?q=280+An+Duong+Vuong+Quan+5+TP+HCM" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-coral-600 hover:underline" data-i18n="map_open_link">
+                        Mở trên Google Maps ↗
+                    </a>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-linen h-72 sm:h-80 bg-linen">
+                    <iframe
+                        title="Bản đồ 280 An Dương Vương, Quận 5, TP.HCM"
+                        src="https://maps.google.com/maps?q=280%20An%20D%C6%B0%C6%A1ng%20V%C6%B0%C6%A1ng,%20Ph%C6%B0%E1%BB%9Dng%204,%20Qu%E1%BA%ADn%205,%20Th%C3%A0nh%20ph%E1%BB%91%20H%E1%BB%93%20Ch%C3%AD%20Minh&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                        class="w-full h-full border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- CHÂN TRANG (FOOTER)                                       -->
+    <!-- ========================================================= -->
+    <footer class="bg-white border-t border-linen mt-12 py-7 px-4 text-center text-xs sm:text-sm text-cocoa-700">
+        <div class="max-w-6xl mx-auto space-y-2">
+            <p class="font-extrabold text-cocoa-900">Những con thú ồn ào · 吵吵小兽 (Boo Plushies)</p>
+            <p data-i18n="footer_sub">280 An Dương Vương, Quận 5, TP. Hồ Chí Minh · Sự kiện Ra mắt & Trải nghiệm An toàn 2026</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL GOOGLE SHEETS (BẢNG DỮ LIỆU ĐĂNG KÝ TRỰC TIẾP)      -->
+    <!-- ========================================================= -->
+    <div id="sheets-modal" class="hidden fixed inset-0 z-50 bg-cocoa-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-sage-200">
+            <!-- Thanh tiêu đề kiểu Google Sheets xanh lá -->
+            <div class="bg-[#188038] text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg font-bold">📊</div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base" data-i18n="sheets_modal_title">Google Sheets – Danh sách đăng ký Boo Plushies</h3>
+                        <p class="text-[11px] sm:text-xs text-emerald-100" data-i18n="sheets_modal_sub">Tự động cập nhật theo thời gian thực khi có người gửi Form</p>
+                    </div>
+                </div>
+                <button onclick="closeSheetsModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Thanh công cụ phụ của Sheets -->
+            <div class="bg-emerald-50/70 border-b border-emerald-100 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="font-semibold text-emerald-900">
+                    <span data-i18n="sheets_total_label">Tổng số lượt đăng ký:</span>
+                    <span id="modal-sheet-count" class="ml-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold">2</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportSheetsCSV()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold transition cursor-pointer" data-i18n="sheets_btn_csv">
+                        ⬇ Xuất CSV
+                    </button>
+                    <button onclick="clearTestData()" class="px-3.5 py-1.5 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 border border-coral-200 font-bold transition cursor-pointer" data-i18n="sheets_btn_clear">
+                        🗑 Xóa dữ liệu thử
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng dữ liệu cột A -> I -->
+            <div class="overflow-auto flex-1">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200 z-10">
+                        <tr id="sheets-thead-row">
+                            <!-- Tiêu đề cột A-I render theo ngôn ngữ -->
+                        </tr>
+                    </thead>
+                    <tbody id="sheets-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FLOATING CHAT BOX HỖ TRỢ KHÁCH HÀNG (GÓC DƯỚI PHẢI)       -->
+    <!-- ========================================================= -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+        <!-- Cửa sổ Chat -->
+        <div id="chat-window" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-linen overflow-hidden flex flex-col max-h-[75vh]">
+            <!-- Header Chat -->
+            <div class="bg-gradient-to-r from-coral-600 to-coral-500 text-white px-4 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white overflow-hidden border border-white/50 shrink-0">
+                        <img src="images/logo.webp" alt="Boo Chat" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'logo')">
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm leading-tight" data-i18n="chat_header_title">Hỗ trợ Boo Plushies</div>
+                        <div class="text-[11px] text-coral-100 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span>
+                            <span data-i18n="chat_status">Trực tuyến · Phản hồi ngay</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Danh sách tin nhắn -->
+            <div id="chat-messages" class="p-4 space-y-3 overflow-y-auto flex-1 bg-cream/60 text-sm max-h-80"></div>
+
+            <!-- Nút gợi ý nhanh (Quick replies) -->
+            <div id="chat-quick-replies" class="px-3 py-2 bg-white border-t border-linen flex flex-wrap gap-1.5"></div>
+
+            <!-- Ô nhập tin nhắn -->
+            <form onsubmit="handleChatSend(event)" class="p-3 bg-white border-t border-linen flex items-center gap-2">
+                <input id="chat-input" type="text" data-i18n-placeholder="chat_ph" placeholder="Nhập câu hỏi của bạn..."
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-amber-200/80 focus:border-coral-500 outline-none text-sm bg-cream/40">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-coral-600 hover:bg-coral-700 text-white text-sm font-bold transition cursor-pointer shrink-0" data-i18n="chat_send">
+                    Gửi
+                </button>
+            </form>
+        </div>
+
+        <!-- Nút tròn mở Chat -->
+        <button onclick="toggleChat()" class="group flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-full bg-coral-600 hover:bg-coral-700 text-white shadow-xl hover:shadow-2xl transition cursor-pointer">
+            <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-lg">💬</span>
+            <span class="font-bold text-sm" data-i18n="chat_fab">Tư vấn ngay</span>
+        </button>
+    </div>
+
+    <!-- Toast thông báo nhỏ (Thay thế alert()) -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-cocoa-900 text-white px-5 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold text-center"></div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ WEBSITE                     -->
+    <!-- ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'boo_plushies_sheets_v1';
+        let currentLang = 'vi';
+        let currentTab = 'home';
+        let currentSlide = 0;
+        let chatOpen = false;
+        let chatInitialized = false;
+
+        // 1. Dữ liệu 6 mẫu thú len với tên tệp ảnh chính xác
+        const plushies = [
+            {
+                code: 'BP-01',
+                file: 'images/gau.jpg',
+                name: { vi: 'Gấu Len · 小熊', zh: '毛线小熊 · Gấu Len' },
+                desc: {
+                    vi: 'Tông nâu ấm áp, thiết kế cổ điển dễ phối cùng balo đi học. Tích hợp còi báo động 100dB ẩn gọn phía sau.',
+                    zh: '温暖棕色经典造型，百搭日常背包。机身隐蔽内置100分贝便携式安全警报器，贴心守护每一步。'
+                },
+                bg: '#FDE8DC',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><circle cx="18" cy="18" r="8" fill="#A66B4F"/><circle cx="46" cy="18" r="8" fill="#A66B4F"/><circle cx="32" cy="34" r="20" fill="#C68B6B"/><ellipse cx="32" cy="39" rx="9" ry="7" fill="#FFF1E6"/><circle cx="24" cy="30" r="2.5" fill="#2E1E17"/><circle cx="40" cy="30" r="2.5" fill="#2E1E17"/><ellipse cx="32" cy="36" rx="3.5" ry="2.5" fill="#2E1E17"/><path d="M29 41 Q32 44 35 41" stroke="#2E1E17" stroke-width="2" stroke-linecap="round"/></svg>`
+            },
+            {
+                code: 'BP-02',
+                file: 'images/tho.jpg',
+                name: { vi: 'Thỏ Kem · 小兔', zh: '奶油小兔 · Thỏ Kem' },
+                desc: {
+                    vi: 'Đôi tai dài mềm mại, sắc trắng kem dịu mắt đi kèm còi báo động có đèn LED mini tiện lợi khi đi buổi tối.',
+                    zh: '柔软长耳搭配温柔奶白色调，附带便携式100分贝警报与小夜灯设计，深受女大学生喜爱。'
+                },
+                bg: '#FDF4EB',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><ellipse cx="22" cy="16" rx="5" ry="13" fill="#F3E5D8"/><ellipse cx="42" cy="16" rx="5" ry="13" fill="#F3E5D8"/><circle cx="32" cy="38" r="18" fill="#FFF8F0"/><circle cx="25" cy="35" r="2.5" fill="#2E1E17"/><circle cx="39" cy="35" r="2.5" fill="#2E1E17"/><circle cx="32" cy="40" r="2.5" fill="#E06D53"/><path d="M29 44 Q32 47 35 44" stroke="#2E1E17" stroke-width="2" stroke-linecap="round"/></svg>`
+            },
+            {
+                code: 'BP-03',
+                file: 'images/meo.jpg',
+                name: { vi: 'Mèo Tam Thể · 小猫', zh: '招财小猫 · Mèo Tam Thể' },
+                desc: {
+                    vi: 'Phối màu tam thể may mắn cùng vòng cổ chuông vàng xinh xắn. Nhỏ gọn để treo vào chìa khóa hoặc túi đeo chéo.',
+                    zh: '俏皮三花配色搭配红色项圈与金色小铃铛，小巧精致，挂在钥匙扣或斜挎包上既吸睛又安心。'
+                },
+                bg: '#FEF3C7',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><polygon points="14,28 18,12 28,22" fill="#F59E0B"/><polygon points="50,28 46,12 36,22" fill="#EA580C"/><circle cx="32" cy="36" r="19" fill="#FFFBEB"/><circle cx="25" cy="33" r="2.5" fill="#2E1E17"/><circle cx="39" cy="33" r="2.5" fill="#2E1E17"/><polygon points="30,38 34,38 32,41" fill="#E06D53"/></svg>`
+            },
+            {
+                code: 'BP-04',
+                file: 'images/chim-canh-cut.jpg',
+                name: { vi: 'Chim Cánh Cụt · 企鹅', zh: '海军蓝企鹅 · Chim Cánh Cụt' },
+                desc: {
+                    vi: 'Tông xanh navy – trắng sạch sẽ, ít bám bụi. Lựa chọn lý tưởng làm quà tặng an toàn cho trẻ nhỏ và người đi làm.',
+                    zh: '沉稳海军蓝与米白拼接，耐脏易打理，是送给儿童与上班族亲友的暖心安全礼物。'
+                },
+                bg: '#E2E8F0',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="20" fill="#334155"/><ellipse cx="32" cy="39" rx="13" ry="14" fill="#F8FAFC"/><circle cx="24" cy="31" r="2.5" fill="#0F172A"/><circle cx="40" cy="31" r="2.5" fill="#0F172A"/><polygon points="28,36 36,36 32,42" fill="#F59E0B"/></svg>`
+            },
+            {
+                code: 'BP-05',
+                file: 'images/cun.jpg',
+                name: { vi: 'Cún Bông · 小狗', zh: '垂耳小狗 · Cún Bông' },
+                desc: {
+                    vi: 'Đôi tai cụp màu nâu ấm thân thiện, là “người bạn canh gác” đáng tin cậy luôn sẵn sàng phát tín hiệu cầu cứu khi cần.',
+                    zh: '乖巧焦糖色垂耳造型，如同一位忠实的小卫士，危急时刻一拉即响，及时发出求助信号。'
+                },
+                bg: '#FEF3E2',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><ellipse cx="14" cy="34" rx="6" ry="12" fill="#B45309"/><ellipse cx="50" cy="34" rx="6" ry="12" fill="#B45309"/><circle cx="32" cy="34" r="19" fill="#FDE68A"/><circle cx="25" cy="31" r="2.5" fill="#2E1E17"/><circle cx="39" cy="31" r="2.5" fill="#2E1E17"/><ellipse cx="32" cy="38" rx="4" ry="3" fill="#2E1E17"/></svg>`
+            },
+            {
+                code: 'BP-06',
+                file: 'images/heo.jpg',
+                name: { vi: 'Heo Hồng · 小猪', zh: '粉红小猪 · Heo Hồng' },
+                desc: {
+                    vi: 'Sắc hồng phấn ngọt ngào với chiếc mũi tròn ngộ nghĩnh, xóa tan vẻ khô cứng của các thiết bị còi báo động thông thường.',
+                    zh: '粉嫩圆润的萌趣造型，彻底打破传统防身警报器的冰冷外观，让日常携带更轻松愉悦。'
+                },
+                bg: '#FCE7F3',
+                svg: `<svg class="w-28 h-28" viewBox="0 0 64 64" fill="none"><polygon points="15,24 20,12 28,20" fill="#F472B6"/><polygon points="49,24 44,12 36,20" fill="#F472B6"/><circle cx="32" cy="35" r="20" fill="#FBCFE8"/><ellipse cx="32" cy="39" rx="7" ry="5" fill="#F472B6"/><circle cx="24" cy="30" r="2.5" fill="#2E1E17"/><circle cx="40" cy="30" r="2.5" fill="#2E1E17"/></svg>`
+            }
+        ];
+
+        // 2. Từ điển song ngữ Việt (vi) - Trung (zh) toàn trang
+        const i18n = {
+            vi: {
+                brand_name: 'Những con thú ồn ào',
+                nav_home: 'Trang chủ',
+                nav_news: 'Tin tức',
+                nav_schedule: 'Lịch trình',
+                nav_gallery: 'Hình ảnh',
+                nav_register: 'Đăng ký',
+                nav_faq: 'Hỏi đáp',
+                btn_sheets_short: 'Bảng Google Sheets',
+                hero_title: 'Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào” – An toàn trong tầm tay',
+                hero_subtitle: 'Khám phá bộ sưu tập móc khóa thú len móc tay thủ công tích hợp còi báo động an toàn 100dB — người bạn đồng hành dịu dàng nhưng mạnh mẽ cho sinh viên, phụ nữ và trẻ nhỏ.',
+                hero_time_label: 'Thời gian tổ chức',
+                hero_time_val: '20/12/2026 · 08:30 – 16:30',
+                hero_loc_label: 'Địa điểm',
+                hero_loc_val: '280 An Dương Vương, Quận 5, TP.HCM',
+                hero_cta_register: 'Đăng ký ngay · 立即报名 →',
+                hero_cta_shop: 'Ghé cửa hàng Boo Plushies ↗',
+                hero_free_badge: 'Miễn phí vé vào cửa',
+                hero_deadline_label: 'Hạn chót đăng ký',
+                hero_alarm_tag: '🔊 Tích hợp còi 100dB',
+                hero_handmade_tag: '🧶 100% móc tay thủ công',
+                hl_eyebrow: 'Hoạt động nổi bật',
+                hl_title: 'Trải nghiệm gì tại Ngày hội “Những con thú ồn ào”?',
+                hl_1_title: 'Thực nghiệm còi báo động 100dB',
+                hl_1_desc: 'Trực tiếp kéo chốt và đo âm lượng còi báo động ẩn gọn bên trong thú len, trải nghiệm khả năng thu hút sự chú ý trong tình huống khẩn cấp.',
+                hl_2_title: 'Mini-Workshop DIY móc khóa',
+                hl_2_desc: 'Tự tay trang trí nơ, chuông nhỏ và bảng tên cá nhân hóa cho 6 mẫu thú len thủ công: Gấu, Thỏ, Mèo, Chim cánh cụt, Cún và Heo.',
+                hl_3_title: 'Lớp kỹ năng an toàn học đường',
+                hl_3_desc: 'Chia sẻ nhanh các nguyên tắc tự bảo vệ khi đi học, đi làm về muộn và cách hướng dẫn trẻ em sử dụng móc khóa báo động đúng cách.',
+                news_category: 'Tin sự kiện',
+                news_date: 'TP. Hồ Chí Minh, ngày 10 tháng 12 năm 2026',
+                news_title: 'Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào” sắp diễn ra tại TP. Hồ Chí Minh',
+                news_caption: 'Các mẫu móc khóa thú len móc tay thủ công tích hợp còi báo động 100dB của thương hiệu “Những con thú ồn ào” (Boo Plushies).',
+                news_shop_link: 'Tham khảo bộ sưu tập tại cửa hàng Boo Plushies ↗',
+                news_cta: 'Đăng ký tham dự ngay →',
+                sch_eyebrow: 'Lịch trình chi tiết',
+                sch_title: 'Thời gian biểu Ngày hội · 20/12/2026',
+                sch_morning_title: '☀️ Ca sáng',
+                sch_afternoon_title: '🌤️ Ca chiều',
+                gal_eyebrow: 'Bộ sưu tập sản phẩm',
+                gal_title: '6 mẫu “Những con thú ồn ào” (BP-01 → BP-06)',
+                gal_tag_alarm: '🔊 Còi báo động 100dB',
+                gal_tag_yarn: '🧶 Len cotton móc tay',
+                vid_eyebrow: 'Video giới thiệu',
+                vid_title: 'Hậu trường móc len & Hướng dẫn sử dụng còi an toàn 100dB',
+                vid_overlay_title: 'Xem video trải nghiệm còi báo động an toàn cá nhân',
+                vid_overlay_desc: 'Nhấn để mở video minh họa cách rút chốt kích hoạt âm thanh 100dB và quy trình móc len thủ công.',
+                form_sheet_bar_text: 'Dữ liệu đăng ký được tự động đồng bộ vào Google Sheets.',
+                btn_open_sheets: 'Mở bảng Google Sheets',
+                form_title: 'Đơn đăng ký tham gia Ngày hội Ra mắt & Trải nghiệm “Những con thú ồn ào”',
+                form_desc: 'Chào mừng bạn đến với sự kiện trải nghiệm móc khóa thú len tích hợp còi báo động an toàn 100dB.',
+                form_required_note: '* Biểu thị câu hỏi bắt buộc',
+                q1_label: '1. Họ và tên',
+                q1_ph: 'VD: Nguyễn Minh Anh',
+                q2_label: '2. Email nhận vé & thông báo',
+                q3_label: '3. Bạn là...',
+                q3_opt1: 'Sinh viên',
+                q3_opt2: 'Phụ huynh',
+                q3_opt3: 'Người đi làm',
+                q3_opt4: 'Khách mời',
+                q4_label: '4. Hoạt động bạn muốn trải nghiệm',
+                q4_err: 'Vui lòng chọn ít nhất 1 hoạt động!',
+                q4_opt1: 'Trải nghiệm thực tế còi báo động 100dB',
+                q4_opt2: 'Tham quan & chụp ảnh cùng 6 mẫu thú len',
+                q4_opt3: 'Mini-workshop trang trí móc khóa DIY',
+                q4_opt4: 'Lớp kỹ năng tự vệ & an toàn học đường',
+                q5_label: '5. Khung giờ bạn dự kiến tham dự',
+                q5_opt1: 'Ca sáng (08:30 – 11:00)',
+                q5_opt2: 'Ca chiều (13:30 – 16:30)',
+                q6_label: '6. Mẫu thú len nào khiến bạn ấn tượng nhất? (Không bắt buộc)',
+                q6_opt0: '-- Chọn mẫu bạn yêu thích --',
+                q7_label: '7. Câu hỏi hoặc góp ý gửi Ban Tổ chức',
+                q7_ph: 'Nhập câu hỏi hoặc lời nhắn của bạn...',
+                q8_label: '8. Xác nhận đồng ý xử lý dữ liệu cá nhân',
+                q8_text: 'Tôi đồng ý cho Ban Tổ chức sử dụng thông tin trên để quản lý danh sách tham dự sự kiện này. Dữ liệu cá nhân được bảo mật và sẽ được xóa sau khi sự kiện kết thúc.',
+                btn_submit: 'Gửi đăng ký',
+                btn_reset: 'Xóa câu trả lời',
+                success_title: 'Đăng ký thành công!',
+                success_desc: 'Cảm ơn bạn đã đăng ký tham gia Ngày hội “Những con thú ồn ào”. Thông tin của bạn đã được ghi nhận vào bảng Google Sheets.',
+                success_btn_sheets: '📊 Xem dòng vừa ghi trong Sheets',
+                success_btn_shop: 'Ghé cửa hàng Boo Plushies ↗',
+                success_btn_again: 'Đăng ký thêm lượt khác',
+                faq_eyebrow: 'Giải đáp thắc mắc',
+                faq_title: 'Câu hỏi thường gặp',
+                map_eyebrow: 'Bản đồ chỉ đường',
+                map_open_link: 'Mở trên Google Maps ↗',
+                footer_sub: '280 An Dương Vương, Quận 5, TP. Hồ Chí Minh · Sự kiện Ra mắt & Trải nghiệm An toàn 2026',
+                sheets_modal_title: 'Google Sheets – Danh sách đăng ký Boo Plushies',
+                sheets_modal_sub: 'Tự động cập nhật theo thời gian thực khi có người gửi Form',
+                sheets_total_label: 'Tổng số lượt đăng ký:',
+                sheets_btn_csv: '⬇ Xuất CSV',
+                sheets_btn_clear: '🗑 Xóa dữ liệu thử',
+                chat_header_title: 'Hỗ trợ Boo Plushies',
+                chat_status: 'Trực tuyến · Phản hồi ngay',
+                chat_ph: 'Nhập câu hỏi của bạn...',
+                chat_send: 'Gửi',
+                chat_fab: 'Tư vấn ngay'
+            },
+            zh: {
+                brand_name: '吵吵小兽',
+                nav_home: '首页',
+                nav_news: '新闻动态',
+                nav_schedule: '活动日程',
+                nav_gallery: '精彩回顾',
+                nav_register: '在线报名',
+                nav_faq: '常见问题',
+                btn_sheets_short: '报名汇总表',
+                hero_title: '“吵吵小兽”品牌发布暨安全守护体验日',
+                hero_subtitle: '探索纯手工钩织毛线小兽挂件与100分贝便携式安全警报器的暖心结合——为大学生、女性与儿童打造触手可及的日常安全守护。',
+                hero_time_label: '活动时间',
+                hero_time_val: '2026年12月20日 · 08:30 – 16:30',
+                hero_loc_label: '活动地点',
+                hero_loc_val: '胡志明市第五郡安阳王路280号',
+                hero_cta_register: '立即报名 · Đăng ký ngay →',
+                hero_cta_shop: '访问 Boo Plushies 线上商店 ↗',
+                hero_free_badge: '免费入场',
+                hero_deadline_label: '报名截止日期',
+                hero_alarm_tag: '🔊 内置100分贝警报器',
+                hero_handmade_tag: '🧶 100%纯手工钩织',
+                hl_eyebrow: '活动亮点',
+                hl_title: '体验日有哪些精彩环节？',
+                hl_1_title: '100分贝安全警报实测',
+                hl_1_desc: '亲手拔出隐藏在毛线玩偶中的警报插销并实测音量，直观感受紧急情况下的警示与求助效果。',
+                hl_2_title: '挂件DIY手作体验坊',
+                hl_2_desc: '自由为小熊、小兔、小猫、企鹅、小狗、小猪六款毛线小兽搭配蝴蝶结、小铃铛与专属姓名牌。',
+                hl_3_title: '校园与出行安全小课堂',
+                hl_3_desc: '分享晚归防身实用技巧，以及如何引导儿童在日常生活中正确使用便携式安全警报挂件。',
+                news_category: '活动快讯',
+                news_date: '胡志明市，2026年12月10日',
+                news_title: '“吵吵小兽”品牌发布暨安全守护体验日将于本月20日在胡志明市隆重举行',
+                news_caption: '“吵吵小兽”（Boo Plushies）纯手工钩织毛线安全警报挂件系列产品。',
+                news_shop_link: '前往 Boo Plushies 线上商店浏览款式 ↗',
+                news_cta: '立即在线报名 →',
+                sch_eyebrow: '日程安排',
+                sch_title: '体验日活动流程 · 2026年12月20日',
+                sch_morning_title: '☀️ 上午场',
+                sch_afternoon_title: '🌤️ 下午场',
+                gal_eyebrow: '产品展示',
+                gal_title: '六款“吵吵小兽”毛线挂件 (BP-01 → BP-06)',
+                gal_tag_alarm: '🔊 100分贝安全警报',
+                gal_tag_yarn: '🧶 纯手工棉线钩织',
+                vid_eyebrow: '视频展播',
+                vid_title: '手工钩织花絮与100分贝警报器使用演示',
+                vid_overlay_title: '观看个人安全警报挂件实测视频',
+                vid_overlay_desc: '点击查看拔出插销触发100分贝警报声的演示以及毛线小兽手作工艺过程。',
+                form_sheet_bar_text: '报名信息将实时同步至 Google Sheets 汇总表。',
+                btn_open_sheets: '打开报名汇总表',
+                form_title: '“吵吵小兽”品牌发布暨安全守护体验日 · 在线报名表',
+                form_desc: '欢迎参加“吵吵小兽”手工毛线安全警报挂件体验活动！',
+                form_required_note: '* 表示必填项目',
+                q1_label: '1. 姓名',
+                q1_ph: '例如：阮明英',
+                q2_label: '2. 电子邮箱（接收电子入场券）',
+                q3_label: '3. 您的身份是？',
+                q3_opt1: '在校大学生',
+                q3_opt2: '家长',
+                q3_opt3: '上班族',
+                q3_opt4: '特邀嘉宾',
+                q4_label: '4. 您拟参与哪些活动亮点？',
+                q4_err: '请至少选择一项活动！',
+                q4_opt1: '100分贝安全警报实测体验',
+                q4_opt2: '六款毛线小兽展区参观打卡',
+                q4_opt3: '挂件DIY手作装饰工坊',
+                q4_opt4: '校园与出行安全防身小课堂',
+                q5_label: '5. 预计到场时段',
+                q5_opt1: '上午场 (08:30 – 11:00)',
+                q5_opt2: '下午场 (13:30 – 16:30)',
+                q6_label: '6. 您最感兴趣的小兽款式是？（选填）',
+                q6_opt0: '-- 请选择您喜爱的款式 --',
+                q7_label: '7. 您对本次活动的提问或建议',
+                q7_ph: '请输入您的提问或留言...',
+                q8_label: '8. 个人信息处理同意声明',
+                q8_text: '本人同意主办方仅将上述信息用于本次活动报名管理。主办方承诺保护个人隐私，并于活动结束后删除相关数据。',
+                btn_submit: '提交报名',
+                btn_reset: '清空表单',
+                success_title: '报名成功！',
+                success_desc: '感谢您报名参加“吵吵小兽”体验日，您的报名记录已同步写入 Google Sheets 汇总表。',
+                success_btn_sheets: '📊 查看汇总表中的报名记录',
+                success_btn_shop: '访问 Boo Plushies 商店 ↗',
+                success_btn_again: '继续填写新报名',
+                faq_eyebrow: '常见解答',
+                faq_title: '活动常见问题',
+                map_eyebrow: '交通指引',
+                map_open_link: '在 Google Maps 中打开 ↗',
+                footer_sub: '胡志明市第五郡安阳王路280号 · 2026年品牌发布暨安全守护体验日',
+                sheets_modal_title: 'Google Sheets – 吵吵小兽活动报名汇总表',
+                sheets_modal_sub: '表单提交后自动按行记录，支持导出 CSV',
+                sheets_total_label: '当前报名人数：',
+                sheets_btn_csv: '⬇ 导出 CSV',
+                sheets_btn_clear: '🗑 清除测试数据',
+                chat_header_title: '吵吵小兽在线客服',
+                chat_status: '在线 · 即时回复',
+                chat_ph: '请输入您的问题...',
+                chat_send: '发送',
+                chat_fab: '在线咨询'
+            }
+        };
+
+        // 3. Nội dung bài tin tức (Văn phong báo chí chuẩn, bản Trung theo báo chí Hoa văn tại Việt Nam)
+        const newsArticles = {
+            vi: [
+                'Ngày 20 tháng 12 năm 2026 tới đây, nhóm sáng tạo thương hiệu “Những con thú ồn ào” (Boo Plushies) sẽ chính thức tổ chức Ngày hội Ra mắt & Trải nghiệm An toàn tại số 280 An Dương Vương, Quận 5, TP. Hồ Chí Minh. Sự kiện dự kiến đón tiếp hàng trăm sinh viên, phụ huynh và cộng đồng yêu thích sản phẩm thủ công đến tham quan, trải nghiệm.',
+                'Điểm nhấn của ngày hội là sự xuất hiện lần đầu tiên của bộ sưu tập 6 mẫu móc khóa thú len móc tay hoàn toàn, gồm Gấu, Thỏ, Mèo, Chim cánh cụt, Cún và Heo. Ẩn sau vẻ ngoài mềm mại, gần gũi là thiết bị còi báo động cá nhân đạt mức âm lượng 100dB, giúp người dùng nhanh chóng phát tín hiệu cầu cứu và thu hút sự chú ý của người xung quanh trong tình huống khẩn cấp.',
+                'Bên cạnh khu trưng bày sản phẩm và góc chụp ảnh lưu niệm, Ban Tổ chức còn mang đến nhiều hoạt động tương tác thiết thực như: khu thực nghiệm đo âm lượng còi 100dB, mini-workshop tự tay trang trí móc khóa DIY và lớp chia sẻ ngắn về kỹ năng tự bảo vệ khi di chuyển buổi tối. Đại diện nhóm chia sẻ: “Chúng tôi hy vọng mỗi chú thú len nhỏ bé sẽ trở thành người bạn đồng hành ấm áp, góp phần nâng cao ý thức chủ động bảo vệ bản thân cho giới trẻ và trẻ em.”',
+                'Sự kiện mở cửa hoàn toàn miễn phí cho công chúng và nhận đăng ký trực tuyến đến hết ngày 18 tháng 12 năm 2026. Ban Tổ chức trân trọng kính mời quý độc giả, các bạn sinh viên và phụ huynh nhiệt tình đăng ký tham dự.'
+            ],
+            zh: [
+                '本报讯（胡志明市）备受年轻群体关注的创意手作品牌“吵吵小兽”（Boo Plushies）将于2026年12月20日在胡志明市第五郡安阳王路280号隆重举办品牌发布暨安全守护体验日。本次活动旨在向公众推广兼具温暖审美与防身实用性的日常安全理念，预计吸引数百名大学生、家长及手作爱好者到场参与。',
+                '据悉，活动现场将首次集中亮相六款纯手工钩织的毛线小兽挂件，涵盖小熊、小兔、小猫、企鹅、小狗与小猪等萌趣造型。每款挂件均巧妙内置100分贝便携式安全警报器，遇紧急情况时只需轻拉插销即可发出高分贝警示音，有效震慑不法分子并引起周围路人注意。',
+                '除产品展区打卡外，主办方还精心筹备了100分贝警报实测体验、挂件DIY手作装饰工坊以及校园与日常出行安全小课堂等多元互动环节。品牌代表在接受采访时表示，希望通过一针一线钩织而成的毛线玩偶，打破传统防身器材冰冷的刻板印象，让安全守护自然融入年轻人和儿童的日常生活。',
+                '本次体验日全程免费向公众开放，在线报名截止日期为2026年12月18日。主办方诚挚欢迎各界人士、在校师生及广大家长踊跃参加，共同度过一个温暖而有意义的周末。'
+            ]
+        };
+
+        // 4. Lịch trình 2 ca (Song ngữ)
+        const scheduleData = {
+            morning: [
+                { time: '08:30 – 09:00', vi: 'Đón khách & Check-in nhận sticker thú len', zh: '嘉宾签到与领取小兽纪念贴纸' },
+                { time: '09:00 – 09:45', vi: 'Ra mắt 6 mẫu thú len & Thực nghiệm còi 100dB', zh: '六款毛线小兽发布暨100分贝警报实测' },
+                { time: '09:45 – 11:00', vi: 'Mini-Workshop DIY trang trí móc khóa (Đợt 1)', zh: '挂件DIY手作装饰工坊（第一场）' }
+            ],
+            afternoon: [
+                { time: '13:30 – 14:30', vi: 'Lớp kỹ năng tự vệ & an toàn học đường', zh: '校园与日常出行安全防身小课堂' },
+                { time: '14:30 – 15:45', vi: 'Mini-Workshop DIY (Đợt 2) & Check-in nhận quà', zh: '挂件DIY手作体验（第二场）与展区打卡' },
+                { time: '15:45 – 16:30', vi: 'Bốc thăm trúng thưởng & Bế mạc chụp ảnh lưu niệm', zh: '现场互动抽奖与闭幕合影留念' }
+            ]
+        };
+
+        // 5. 5 câu hỏi FAQ (Song ngữ)
+        const faqsData = [
+            {
+                vi: { q: '1. Tham gia Ngày hội có mất phí vào cửa không?', a: 'Hoàn toàn miễn phí vé vào cửa! Bạn chỉ cần điền Form đăng ký trực tuyến trước ngày 18/12/2026 để Ban Tổ chức chuẩn bị chỗ ngồi và phần quà check-in.' },
+                zh: { q: '1. 参加本次体验日需要购买门票吗？', a: '活动全程免费向公众开放！您只需在2026年12月18日前在线提交报名表，以便主办方为您预留座位及签到小礼。' }
+            },
+            {
+                vi: { q: '2. Còi báo động 100dB bên trong thú len hoạt động như thế nào?', a: 'Khi gặp tình huống khẩn cấp, bạn chỉ cần rút mạnh chốt kim loại gắn trên móc khóa, còi sẽ lập tức phát âm thanh 100dB thu hút sự chú ý xung quanh. Để tắt, chỉ cần cắm chốt lại.' },
+                zh: { q: '2. 毛线小兽内置的100分贝警报器如何操作？', a: '遇到紧急情况时，只需用力拔出挂件上的金属插销，警报器便会立即发出100分贝高音警报以吸引周围注意；将插销插回原位即可关闭。' }
+            },
+            {
+                vi: { q: '3. Tham gia Mini-Workshop DIY có cần mang theo dụng cụ không?', a: 'Không cần! Ban Tổ chức đã chuẩn bị sẵn len, nơ, chuông nhỏ, bảng tên và dụng cụ thủ công tại bàn workshop cho tất cả người tham dự.' },
+                zh: { q: '3. 参加DIY手作工坊需要自带材料或工具吗？', a: '不需要！主办方已在工坊现场备齐毛线配饰、蝴蝶结、小铃铛、姓名牌及各类手作工具，您只需轻松到场体验即可。' }
+            },
+            {
+                vi: { q: '4. Tôi muốn xem giá và đặt mua thú len ngay thì xem ở đâu?', a: 'Bạn có thể truy cập trực tiếp cửa hàng chính thức của Boo Plushies tại: https://sites.google.com/view/booplushies/首页-trang-chủ hoặc đặt mua ngay tại quầy sự kiện với nhiều ưu đãi.' },
+                zh: { q: '4. 如果我想提前查看价格并订购产品，在哪里购买？', a: '您可以直接访问 Boo Plushies 官方线上商店：https://sites.google.com/view/booplushies/首页-trang-chủ ，或在体验日现场展位享受专属优惠。' }
+            },
+            {
+                vi: { q: '5. Thông tin cá nhân tôi điền trên Form có được bảo mật không?', a: 'Ban Tổ chức chỉ thu thập thông tin tối thiểu (Họ tên, Email) để quản lý danh sách sự kiện, cam kết không chia sẻ cho bên thứ ba và xóa dữ liệu sau khi sự kiện kết thúc.' },
+                zh: { q: '5. 我在报名表中填写的个人信息安全吗？', a: '主办方严格遵守个人数据保护原则，仅收集必要的报名信息（姓名、邮箱）用于现场签到管理，绝不向第三方泄露，并在活动结束后彻底清除数据。' }
+            }
+        ];
+
+        // 6. Dữ liệu Google Sheets (Lưu bền vững trong localStorage, có sẵn 2 dòng mẫu)
+        const defaultSheetRows = [
+            {
+                timestamp: '10/12/2026 09:15',
+                name: 'Trần Gia Bảo / 陈家宝',
+                email: 'giabao.sv@example.com',
+                role: 'Sinh viên / 在校大学生',
+                activities: 'Trải nghiệm còi 100dB / 100分贝警报实测, Workshop DIY móc khóa / 挂件DIY手作',
+                session: 'Ca sáng (08:30 – 11:00) / 上午场',
+                model: 'BP-01 Gấu / 小熊',
+                note: 'Rất háo hức trải nghiệm còi 100dB!',
+                consent: 'Đã đồng ý / 已同意'
+            },
+            {
+                timestamp: '10/12/2026 10:42',
+                name: 'Lê Ngọc Hân / 黎玉欣',
+                email: 'ngochan.ph@example.com',
+                role: 'Phụ huynh / 家长',
+                activities: 'Check-in 6 mẫu thú len / 6款小兽展区打卡, Lớp kỹ năng tự vệ / 校园安全小课堂',
+                session: 'Ca chiều (13:30 – 16:30) / 下午场',
+                model: 'BP-02 Thỏ / 小兔',
+                note: 'Muốn mua tặng bé gái mẫu Thỏ Kem.',
+                consent: 'Đã đồng ý / 已同意'
+            }
+        ];
+
+        let sheetRows = loadSheetsData();
+
+        function loadSheetsData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [...defaultSheetRows];
+        }
+
+        function saveSheetsData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sheetRows));
+            } catch (e) {}
+        }
+
+        // Xử lý Fallback ảnh mượt mà khi xem ở môi trường Preview chưa có file ảnh cục bộ
+        function handleImgFallback(imgEl, type, plushieIdx) {
+            imgEl.onerror = null;
+            if (type === 'logo') {
+                imgEl.outerHTML = `<div class="w-full h-full flex items-center justify-center bg-coral-50 text-coral-600 font-extrabold text-xs">🐻</div>`;
+            } else if (type === 'wordmark') {
+                imgEl.outerHTML = `<span class="font-extrabold text-coral-600 text-sm tracking-wide">✨ 吵吵小兽 · Boo Plushies</span>`;
+            } else if (type === 'hero') {
+                imgEl.outerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-coral-50 via-cream to-amber-50 p-4 text-center">
+                        <div class="flex items-center justify-center gap-3 mb-2">
+                            <span class="text-4xl">🐻</span>
+                            <span class="text-4xl">🐰</span>
+                            <span class="text-4xl">🐱</span>
+                        </div>
+                        <div class="font-extrabold text-cocoa-800 text-sm">Boo Plushies · 吵吵小兽</div>
+                        <div class="text-xs text-coral-600 font-semibold">Handmade Crochet · 100dB Safety Alarm</div>
+                    </div>`;
+            } else if (type === 'plushie' && typeof plushieIdx === 'number') {
+                const p = plushies[plushieIdx];
+                imgEl.outerHTML = `<div class="w-full h-full flex items-center justify-center" style="background:${p.bg}">${p.svg}</div>`;
+            }
+        }
+
+        // Chuyển đổi ngôn ngữ toàn trang
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            // Cập nhật nút chọn ngôn ngữ
+            const btnVi = document.getElementById('lang-btn-vi');
+            const btnZh = document.getElementById('lang-btn-zh');
+            if (lang === 'vi') {
+                btnVi.className = 'px-2.5 py-1 rounded-lg bg-coral-600 text-white shadow-xs transition cursor-pointer';
+                btnZh.className = 'px-2.5 py-1 rounded-lg text-cocoa-700 hover:text-coral-600 transition cursor-pointer';
+            } else {
+                btnZh.className = 'px-2.5 py-1 rounded-lg bg-coral-600 text-white shadow-xs transition cursor-pointer';
+                btnVi.className = 'px-2.5 py-1 rounded-lg text-cocoa-700 hover:text-coral-600 transition cursor-pointer';
+            }
+
+            // Cập nhật toàn bộ text có data-i18n
+            const dict = i18n[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
+            });
+
+            // Re-render các thành phần động
+            renderNews();
+            renderSchedule();
+            renderCarousel();
+            renderFaqs();
+            renderSheets();
+            renderChatQuickReplies();
+        }
+
+        // Chuyển trang (6 Tabs)
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabId;
+                btn.className = active
+                    ? 'nav-btn px-3 py-2 rounded-xl text-sm font-bold bg-coral-50 text-coral-600 transition cursor-pointer'
+                    : 'nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-cocoa-700 hover:bg-linen hover:text-cocoa-900 transition cursor-pointer';
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabId;
+                btn.className = active
+                    ? 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold bg-coral-50 text-coral-600'
+                    : 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-cocoa-700 hover:bg-linen';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Render Tin tức
+        function renderNews() {
+            const container = document.getElementById('news-body');
+            container.innerHTML = newsArticles[currentLang]
+                .map(p => `<p class="indent-6 sm:indent-8">${p}</p>`)
+                .join('');
+        }
+
+        // Render Lịch trình
+        function renderSchedule() {
+            const mList = document.getElementById('schedule-morning-list');
+            const aList = document.getElementById('schedule-afternoon-list');
+            mList.innerHTML = scheduleData.morning.map(item => `
+                <div class="bg-white rounded-xl p-3.5 shadow-xs border border-amber-100">
+                    <div class="text-xs font-extrabold text-coral-600">${item.time}</div>
+                    <div class="font-bold text-sm text-cocoa-900 mt-0.5">${item[currentLang]}</div>
+                </div>
+            `).join('');
+            aList.innerHTML = scheduleData.afternoon.map(item => `
+                <div class="bg-white rounded-xl p-3.5 shadow-xs border border-sage-100">
+                    <div class="text-xs font-extrabold text-sage-700">${item.time}</div>
+                    <div class="font-bold text-sm text-cocoa-900 mt-0.5">${item[currentLang]}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render Carousel & Thumbnails
+        function renderCarousel() {
+            const item = plushies[currentSlide];
+            const mediaBox = document.getElementById('carousel-media');
+            mediaBox.innerHTML = `<img src="${item.file}" alt="${item.name[currentLang]}" class="w-full h-full object-cover" onerror="handleImgFallback(this, 'plushie', ${currentSlide})">`;
+            document.getElementById('carousel-code').textContent = item.code;
+            document.getElementById('carousel-title').textContent = item.name[currentLang];
+            document.getElementById('carousel-desc').textContent = item.desc[currentLang];
+
+            const thumbs = document.getElementById('carousel-thumbs');
+            thumbs.innerHTML = plushies.map((p, idx) => `
+                <button onclick="goToSlide(${idx})" class="group rounded-2xl p-1.5 border-2 transition cursor-pointer text-left ${idx === currentSlide ? 'border-coral-500 bg-coral-50/60 shadow-sm' : 'border-linen bg-white hover:border-coral-200'}">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-linen mb-1.5">
+                        <img src="${p.file}" alt="${p.code}" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="handleImgFallback(this, 'plushie', ${idx})">
+                    </div>
+                    <div class="text-[11px] font-bold text-center text-cocoa-800 truncate">${p.code}</div>
+                </button>
+            `).join('');
+        }
+
+        function nextSlide() { currentSlide = (currentSlide + 1) % plushies.length; renderCarousel(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + plushies.length) % plushies.length; renderCarousel(); }
+        function goToSlide(idx) { currentSlide = idx; renderCarousel(); }
+
+        // Render 5 câu FAQ
+        function renderFaqs() {
+            const container = document.getElementById('faq-container');
+            container.innerHTML = faqsData.map((item, idx) => `
+                <div class="border border-linen rounded-2xl overflow-hidden">
+                    <button onclick="toggleFaq(${idx})" class="w-full px-5 py-4 text-left font-bold text-cocoa-900 bg-cream/70 hover:bg-coral-50/50 flex items-center justify-between gap-4 transition cursor-pointer text-sm sm:text-base">
+                        <span>${item[currentLang].q}</span>
+                        <span id="faq-icon-${idx}" class="text-coral-600 font-bold text-lg shrink-0">+</span>
+                    </button>
+                    <div id="faq-body-${idx}" class="hidden px-5 py-4 text-sm text-cocoa-700 bg-white border-t border-linen leading-relaxed">
+                        ${item[currentLang].a}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFaq(idx) {
+            const body = document.getElementById('faq-body-' + idx);
+            const icon = document.getElementById('faq-icon-' + idx);
+            const isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden');
+            icon.textContent = isHidden ? '−' : '+';
+        }
+
+        // Xử lý gửi Form 8 câu hỏi -> Ghi vào Google Sheets
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            try {
+                const checkedActivities = Array.from(document.querySelectorAll('input[name="activities"]:checked')).map(el => el.value);
+                const errEl = document.getElementById('activities-error');
+                if (checkedActivities.length === 0) {
+                    errEl.classList.remove('hidden');
+                    showToast(i18n[currentLang].q4_err);
+                    return;
+                }
+                errEl.classList.add('hidden');
+
+                const now = new Date();
+                const timestamp = now.toLocaleDateString('vi-VN') + ' ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+                const newEntry = {
+                    timestamp,
+                    name: document.getElementById('f-name').value.trim(),
+                    email: document.getElementById('f-email').value.trim(),
+                    role: document.querySelector('input[name="role"]:checked').value,
+                    activities: checkedActivities.join(', '),
+                    session: document.querySelector('input[name="session"]:checked').value,
+                    model: document.getElementById('f-plushie').value,
+                    note: document.getElementById('f-note').value.trim() || '—',
+                    consent: 'Đã đồng ý / 已同意'
+                };
+
+                sheetRows.unshift(newEntry);
+                saveSheetsData();
+                renderSheets();
+
+                document.getElementById('event-register-form').classList.add('hidden');
+                document.getElementById('form-success-card').classList.remove('hidden');
+                showToast(currentLang === 'vi' ? 'Đã lưu đăng ký vào Google Sheets!' : '报名信息已同步至 Google Sheets！');
+            } catch (err) {
+                showToast(currentLang === 'vi' ? 'Vui lòng kiểm tra lại các trường bắt buộc.' : '请检查必填项是否完整。');
+            }
+        }
+
+        function resetFormView() {
+            document.getElementById('event-register-form').reset();
+            document.getElementById('form-success-card').classList.add('hidden');
+            document.getElementById('event-register-form').classList.remove('hidden');
+        }
+
+        // Render Google Sheets Modal (Cột A–I)
+        function renderSheets() {
+            const count = sheetRows.length;
+            document.getElementById('header-sheet-count').textContent = count;
+            document.getElementById('mobile-sheet-count').textContent = count;
+            document.getElementById('form-sheet-count').textContent = count;
+            document.getElementById('modal-sheet-count').textContent = count;
+
+            const headers = currentLang === 'vi'
+                ? ['A · Thời gian', 'B · Họ tên', 'C · Email', 'D · Đối tượng', 'E · Hoạt động', 'F · Khung giờ', 'G · Mẫu yêu thích', 'H · Ghi chú', 'I · Đồng ý DL']
+                : ['A · 提交时间', 'B · 姓名', 'C · 邮箱', 'D · 身份', 'E · 参与活动', 'F · 到场时段', 'G · 心仪款式', 'H · 提问建议', 'I · 隐私同意'];
+
+            document.getElementById('sheets-thead-row').innerHTML = headers
+                .map(h => `<th class="p-3 font-bold whitespace-nowrap border-r border-slate-200 last:border-r-0">${h}</th>`)
+                .join('');
+
+            const tbody = document.getElementById('sheets-tbody');
+            if (sheetRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400 font-medium">${currentLang === 'vi' ? 'Chưa có dữ liệu đăng ký nào.' : '暂无报名数据。'}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = sheetRows.map(row => `
+                <tr class="hover:bg-emerald-50/40">
+                    <td class="p-2.5 text-slate-500 whitespace-nowrap border-r border-slate-100">${row.timestamp}</td>
+                    <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap border-r border-slate-100">${row.name}</td>
+                    <td class="p-2.5 text-slate-600 border-r border-slate-100">${row.email}</td>
+                    <td class="p-2.5 text-slate-700 whitespace-nowrap border-r border-slate-100">${row.role}</td>
+                    <td class="p-2.5 text-slate-700 min-w-[200px] border-r border-slate-100">${row.activities}</td>
+                    <td class="p-2.5 text-slate-700 whitespace-nowrap border-r border-slate-100">${row.session}</td>
+                    <td class="p-2.5 text-slate-700 whitespace-nowrap border-r border-slate-100">${row.model}</td>
+                    <td class="p-2.5 text-slate-600 max-w-[180px] truncate border-r border-slate-100" title="${row.note}">${row.note}</td>
+                    <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">${row.consent}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function openSheetsModal() {
+            renderSheets();
+            document.getElementById('sheets-modal').classList.remove('hidden');
+        }
+
+        function closeSheetsModal() {
+            document.getElementById('sheets-modal').classList.add('hidden');
+        }
+
+        function exportSheetsCSV() {
+            if (sheetRows.length === 0) {
+                showToast(currentLang === 'vi' ? 'Không có dữ liệu để xuất!' : '暂无数据可导出！');
+                return;
+            }
+            const header = ['Timestamp', 'Name', 'Email', 'Role', 'Activities', 'Session', 'Favorite Model', 'Notes', 'Consent'];
+            const csvLines = [header.join(',')];
+            sheetRows.forEach(r => {
+                const cols = [r.timestamp, r.name, r.email, r.role, r.activities, r.session, r.model, r.note, r.consent]
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`);
+                csvLines.push(cols.join(','));
+            });
+            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'boo_plushies_registrations.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(currentLang === 'vi' ? 'Đã tải xuống tệp CSV!' : 'CSV 文件已下载！');
+        }
+
+        function clearTestData() {
+            sheetRows = [];
+            saveSheetsData();
+            renderSheets();
+            showToast(currentLang === 'vi' ? 'Đã xóa toàn bộ dữ liệu thử!' : '已清除全部测试数据！');
+        }
+
+        // =====================================================
+        // CHAT BOX HỖ TRỢ KHÁCH HÀNG
+        // =====================================================
+        function toggleChat() {
+            chatOpen = !chatOpen;
+            const win = document.getElementById('chat-window');
+            win.classList.toggle('hidden', !chatOpen);
+            if (chatOpen && !chatInitialized) {
+                chatInitialized = true;
+                appendBotMsg(currentLang === 'vi'
+                    ? 'Xin chào! 🐻 Mình là trợ lý của Những con thú ồn ào (Boo Plushies). Bạn cần hỏi thông tin gì về sự kiện hoặc còi báo động 100dB?'
+                    : '您好！🐻 我是“吵吵小兽”在线助手。请问您想了解体验日时间地点、100分贝警报器还是报名方式？');
+            }
+        }
+
+        function renderChatQuickReplies() {
+            const container = document.getElementById('chat-quick-replies');
+            const chips = currentLang === 'vi'
+                ? [
+                    { label: 'Thời gian & Địa điểm', key: 'time' },
+                    { label: 'Còi 100dB hoạt động sao?', key: 'alarm' },
+                    { label: 'Cách đăng ký', key: 'register' },
+                    { label: 'Xem cửa hàng', key: 'shop' }
+                ]
+                : [
+                    { label: '时间与地点', key: 'time' },
+                    { label: '100分贝警报怎么用？', key: 'alarm' },
+                    { label: '如何报名', key: 'register' },
+                    { label: '访问线上商店', key: 'shop' }
+                ];
+
+            container.innerHTML = chips.map(c => `
+                <button onclick="handleQuickReply('${c.key}', '${c.label}')" class="px-2.5 py-1 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-700 text-xs font-semibold border border-coral-100 transition cursor-pointer">
+                    ${c.label}
+                </button>
+            `).join('');
+        }
+
+        function handleQuickReply(key, label) {
+            appendUserMsg(label);
+            let reply = '';
+            if (currentLang === 'vi') {
+                if (key === 'time') reply = 'Sự kiện diễn ra ngày 20/12/2026 (Ca sáng 08:30–11:00, Ca chiều 13:30–16:30) tại 280 An Dương Vương, Quận 5, TP.HCM. Miễn phí vé vào cửa nhé!';
+                else if (key === 'alarm') reply = 'Bạn chỉ cần rút mạnh chốt kim loại trên móc khóa thú len, còi sẽ phát âm thanh 100dB ngay lập tức. Cắm chốt lại để tắt còi.';
+                else if (key === 'register') reply = 'Bạn bấm vào mục “Đăng ký” trên thanh menu và điền Form trước ngày 18/12/2026 là xong nhé!';
+                else if (key === 'shop') reply = 'Bạn có thể xem giá và 6 mẫu thú len tại cửa hàng chính thức: https://sites.google.com/view/booplushies/首页-trang-chủ';
+            } else {
+                if (key === 'time') reply = '体验日将于2026年12月20日（上午场08:30–11:00，下午场13:30–16:30）在胡志明市第五郡安阳王路280号举行，免费入场！';
+                else if (key === 'alarm') reply = '遇到紧急情况时拔出挂件上的金属插销即可发出100分贝警报声，插回即可关闭。';
+                else if (key === 'register') reply = '请点击顶部导航栏的“在线报名”，在2026年12月18日前填写提交即可！';
+                else if (key === 'shop') reply = '欢迎访问官方商店查看六款毛线小兽及价格：https://sites.google.com/view/booplushies/首页-trang-chủ';
+            }
+            setTimeout(() => appendBotMsg(reply), 300);
+        }
+
+        function handleChatSend(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            appendUserMsg(text);
+            input.value = '';
+
+            const lower = text.toLowerCase();
+            let reply = '';
+            if (lower.includes('giờ') || lower.includes('địa điểm') || lower.includes('ở đâu') || lower.includes('时间') || lower.includes('地点')) {
+                reply = currentLang === 'vi'
+                    ? 'Ngày hội tổ chức ngày 20/12/2026 tại 280 An Dương Vương, Q.5, TP.HCM (08:30–16:30).'
+                    : '活动时间：2026年12月20日 08:30–16:30，地点：胡志明市第五郡安阳王路280号。';
+            } else if (lower.includes('còi') || lower.includes('100') || lower.includes('警报')) {
+                reply = currentLang === 'vi'
+                    ? 'Mỗi bé thú len đều tích hợp còi báo động 100dB, chỉ cần rút chốt kim loại là kêu ngay để cầu cứu!'
+                    : '每款毛线小兽均内置100分贝安全警报器，拔出插销即响，小巧实用。';
+            } else if (lower.includes('đăng ký') || lower.includes('vé') || lower.includes('报名')) {
+                reply = currentLang === 'vi'
+                    ? 'Sự kiện miễn phí vé vào cửa! Bạn có thể chuyển sang tab “Đăng ký” để điền thông tin ngay nhé.'
+                    : '本次活动免费入场！您可直接点击“在线报名”填写表单。';
+            } else {
+                reply = currentLang === 'vi'
+                    ? 'Cảm ơn bạn đã nhắn tin! Bạn có thể bấm các nút gợi ý bên dưới hoặc ghé tab “Hỏi đáp” để xem thêm thông tin chi tiết nhé 🧸'
+                    : '感谢您的留言！您可以点击下方的快捷问题，或前往“常见问题”页面了解更多详情 🧸';
+            }
+            setTimeout(() => appendBotMsg(reply), 350);
+        }
+
+        function appendUserMsg(text) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex justify-end';
+            div.innerHTML = `<div class="bg-coral-600 text-white px-3.5 py-2 rounded-2xl rounded-br-sm max-w-[82%] shadow-xs">${escapeHtml(text)}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function appendBotMsg(text) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex justify-start';
+            div.innerHTML = `<div class="bg-white text-cocoa-800 border border-linen px-3.5 py-2 rounded-2xl rounded-bl-sm max-w-[85%] shadow-xs leading-relaxed">${escapeHtml(text)}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // Khởi tạo toàn bộ ứng dụng khi tải trang
+        window.onload = function () {
+            setLanguage('vi');
+            switchTab('home');
+        };
+    </script>
+</body>
+</html>
